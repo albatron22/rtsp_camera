@@ -1,0 +1,6 @@
+rtsp_camera_node:
+  ros__parameters:
+    camera_name: "camera"
+    rtsp_url: "rtsp://192.168.31.101:8554/test"
+    width: 640
+    height: 480

@@ -29,8 +29,18 @@ Ensure that you have the following dependencies installed on your system:
 #### GStreamer and Plugins
 
 ```bash
+sudo apt update
+```
+
+```bash
 sudo apt-get install libgstreamer1.0-dev libgstreamer-plugins-base1.0-dev \
 gstreamer1.0-plugins-good gstreamer1.0-plugins-bad gstreamer1.0-plugins-ugly
+```
+
+also need `libunwind`
+
+```bash
+sudo apt install libunwind-dev
 ```
 
 #### OpenCV Development Libraries
@@ -42,10 +52,10 @@ sudo apt-get install libopencv-dev
 #### ROS 2 Packages
 
 ```bash
-sudo apt-get install ros-humble-rclcpp ros-humble-sensor-msgs ros-humble-image-transport ros-humble-cv-bridge
+sudo apt-get install ros-jazzy-rclcpp ros-jazzy-sensor-msgs ros-jazzy-image-transport ros-jazzy-cv-bridge
 ```
 
-*Replace `humble` with your ROS 2 distribution name if different.*
+*Replace `jazzy` with your ROS 2 distribution name if different.*
 
 ## Building the Package
 

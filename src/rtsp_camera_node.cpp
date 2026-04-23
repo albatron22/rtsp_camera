@@ -4,7 +4,7 @@
 
 #include <rclcpp/rclcpp.hpp>
 #include <sensor_msgs/msg/image.hpp>
-#include <cv_bridge/cv_bridge.h>
+#include <cv_bridge/cv_bridge.hpp>
 
 class RTSPCameraNode : public rclcpp::Node {
 public:
@@ -47,13 +47,13 @@ private:
         // Create GStreamer pipeline
         pipeline_ = gst_pipeline_new("rtsp-pipeline");
         src_ = gst_element_factory_make("rtspsrc", "source");
-        depay_ = gst_element_factory_make("rtph264depay", "depay");
-        h264parse_ = gst_element_factory_make("h264parse", "h264parse");
-        decoder_ = gst_element_factory_make("avdec_h264", "decoder");
+        depay_ = gst_element_factory_make("rtpjpegdepay", "depay"); // ← было rtph264depay
+        // h264parse_ = gst_element_factory_make("h264parse", "h264parse"); // h264parse НЕ нужен для MJPEG!
+        decoder_ = gst_element_factory_make("jpegdec", "decoder");    // ← было avdec_h264
         videoconvert_ = gst_element_factory_make("videoconvert", "videoconvert");
         appsink_ = gst_element_factory_make("appsink", "appsink");
 
-        if (!pipeline_ || !src_ || !depay_ || !h264parse_ || !decoder_ || !videoconvert_ || !appsink_) {
+        if (!pipeline_ || !src_ || !depay_ || !decoder_ || !videoconvert_ || !appsink_) {
             RCLCPP_ERROR(this->get_logger(), "Failed to create GStreamer elements.");
             return;
         }
@@ -61,6 +61,7 @@ private:
         // Set RTSP source properties
         g_object_set(G_OBJECT(src_), "location", rtsp_url_.c_str(), NULL);
         g_object_set(G_OBJECT(src_), "latency", 0, NULL);  // Set latency to 0 for minimal delay
+        // g_object_set(G_OBJECT(src_), "protocols", 0x04, NULL);
         g_object_set(G_OBJECT(src_), "buffer-mode", 4, NULL);  // Live stream mode
 
         // Configure appsink to request a higher framerate
@@ -70,10 +71,10 @@ private:
         gst_caps_unref(caps);
 
         // Add elements to the pipeline
-        gst_bin_add_many(GST_BIN(pipeline_), src_, depay_, h264parse_, decoder_, videoconvert_, appsink_, NULL);
+        gst_bin_add_many(GST_BIN(pipeline_), src_, depay_, decoder_, videoconvert_, appsink_, NULL);
 
         // Link elements together
-        if (!gst_element_link_many(depay_, h264parse_, decoder_, videoconvert_, appsink_, NULL)) {
+        if (!gst_element_link_many(depay_, decoder_, videoconvert_, appsink_, NULL)) {
             RCLCPP_ERROR(this->get_logger(), "Failed to link elements.");
             gst_object_unref(pipeline_);
             return;
@@ -188,7 +189,7 @@ private:
     GstElement* pipeline_;
     GstElement* src_;
     GstElement* depay_;
-    GstElement* h264parse_;
+    // GstElement* h264parse_;
     GstElement* decoder_;
     GstElement* videoconvert_;
     GstElement* appsink_;
